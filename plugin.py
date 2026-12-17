@@ -32,6 +32,7 @@
 #   * adapt the id sequencing in venus_v2_api.py, both measures might be needed for Venus E, to be tested
 # version 1.0.9
 #   * added WIFI strength device (rssi)
+#   * switching of the LED lights (as per version 3 spec)
 #
 # This plugin re-uses the UDP API library developed by Ivan Kablar for his MQTT bridge (https://github.com/IvanKablar/marstek-venus-bridge)
 # The library was extended to cover all elements from the specification and was made more responsive and reliable.
