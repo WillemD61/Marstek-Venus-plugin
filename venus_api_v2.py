@@ -16,7 +16,7 @@ logging.basicConfig(
 format='%(asctime)s - %(levelname)s - %(message)s',
 datefmt='%Y-%m-%d %H:%M:%S',
 filename='API.log',
-level=logging.DEBUG)
+level=logging.ERROR)
 logger = logging.getLogger(__name__)
 
 
@@ -375,7 +375,7 @@ class VenusAPIClient:
             "config": {
                 "mode": "UPS",
                 "ups_cfg": {
-                    "power": power, # does not seem to have an effect
+#                    "power": power, # removed in spec V2.0
                     "enable": 1
                 }
             }
@@ -423,3 +423,20 @@ class VenusAPIClient:
             }
         """
         return self._send_request("ES.GetMode")
+
+    def set_led_state(self, state: int) -> bool:  # in API spec 2.0
+        """
+        Set front LED on (=1) or off (=0)
+
+        Returns:
+            True if successful, False otherwise
+        """
+        params = {
+            "state": state
+        }
+
+        result = self._send_request("Led.Ctrl", params)
+        if result and result.get("set_result"):
+            logger.info("LED switch done")
+            return True
+        return False
