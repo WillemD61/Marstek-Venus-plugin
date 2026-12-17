@@ -8,7 +8,7 @@ Marstek Venus A plugin for Domoticz, developed using Basic Python Plugin Framewo
 Credit: This plugin re-uses the UDP API library developed by Ivan Kablar for his MQTT bridge (https://github.com/IvanKablar/marstek-venus-bridge).
 The library was extended to cover all elements from the Open API specification and was made more responsive and reliable.</br></br>
 
-Reference is made to the Marstek Open API specification version rev. 1.0
+Reference is made to the Marstek Open API specification version rev. 3.0
 
 # Please make sure the Open API feature has been enabled via the Marstek mobile app.</br></br>
 
@@ -27,7 +27,7 @@ So the venus_api_v2 library now covers the full specification of Marstek Open AP
 # Even though the functions are now present in the API library, the current version of this plugin does NOT (!!!) do the following:
 1) implement the marstek.GetDevice UDP discovery to find Marstek devices on the network (par. 2.2.2 and 3.1.1). Instead, the Marstek device
     to be used has to be specified manually in the configuration parameters of this plugin.
-2) implement the Wifi.GetStatus (par 3.2.1) to configure or obtain Wifi info
+2) implement the Wifi.GetStatus (par 3.2.1) to configure or obtain Wifi info. update: WIFI strength device has been added in version 1.0.9
 3) implement the BLE.GetStatus (par 3.3.1) to obtain Bluetooth info
 4) configuration of up to 10 periods for manual operating mode in one go. It is possible to configure a manual period in Domoticz and then send it to the battery. Then you can configure a next and and send it. etc etc
 
