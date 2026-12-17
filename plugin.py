@@ -30,6 +30,8 @@
 # version 1.0.8.
 #   * moved the initiation of the api client to onStart
 #   * adapt the id sequencing in venus_v2_api.py, both measures might be needed for Venus E, to be tested
+# version 1.0.9
+#   * added WIFI strength device (rssi)
 #
 # This plugin re-uses the UDP API library developed by Ivan Kablar for his MQTT bridge (https://github.com/IvanKablar/marstek-venus-bridge)
 # The library was extended to cover all elements from the specification and was made more responsive and reliable.
@@ -205,6 +207,7 @@ DEVSLIST={
 # do not change name, used on onCommand code below
     "select Marstek mode"     : [50, 244, 62, 18, {"LevelActions":"|||||","LevelNames":"|AutoSelf|AI|Manual|Passive|UPS","LevelOffHidden":"true","SelectorStyle":"0"}, 1 ,"Select Marstek mode","SM"],
     "P1 meter"   : [51, 250,  1, 0, {}, 1 ,"P1 meter","EMS"], # new P1 device to hold EMS total_power, input_energy and output_energy
+    "rssi" : [52, 243, 31, 0, {'Custom': '1;dBm'}, 1 ,"WIFI strength", "WIFI"],
 } # end of dictionary
 
 class MarstekPlugin:
@@ -440,7 +443,7 @@ class MarstekPlugin:
         for Dev in response:
 
             # do not process ID or the energy meter data received from getmode command in certain modes
-            if (Dev!="id" and source!="ESM") or (source=="ESM" and (Dev=="mode" or Dev=="ongrid_power" or Dev=="offgrid_power" or Dev=="bat_soc")) :
+            if (Dev!="id" and source!="ESM" and source!="WIFI") or (source=="ESM" and (Dev=="mode" or Dev=="ongrid_power" or Dev=="offgrid_power" or Dev=="bat_soc")) or (source=="WIFI" and Dev=="rssi") :
 
                 if source=="ESS": # handle the duplicate ESS field names, also received in other commands
                     if (Dev=="bat_soc" or Dev=="ongrid_power" or Dev=="offgrid_power"):
@@ -568,11 +571,20 @@ class MarstekPlugin:
                 self.someResponseReceived=True
                 self.processValues("BAT",response)
 
+            response=client.set_led_state(0)
+            if debug: Domoticz.Log("led state set to 0 response: "+str(response))
+
             response=client.get_pv_status()
             if debug: Domoticz.Log("pv status data received: "+str(response))
             if response is not None:
                 self.someResponseReceived=True
                 self.processValues("PV",response)
+
+            response=client.get_wifi_status()
+            if debug: Domoticz.Log("wifi status data received: "+str(response))
+            if response is not None:
+                self.someResponseReceived=True
+                self.processValues("WIFI",response)
 
             response=client.get_em_status()
             if debug: Domoticz.Log("em status data received: "+str(response))
@@ -591,6 +603,7 @@ class MarstekPlugin:
             if response is not None:
                 self.someResponseReceived=True
                 self.processValues("ESM",response)
+
 
             if self.emailAlertSent==True and self.someResponseReceived==True:
                 if debug: Domoticz.Log("Communication restored. Data was received again during getVenusData cycle")
@@ -676,4 +689,3 @@ def DumpConfigToLog():
             Domoticz.Debug("--->Unit sValue:   '" + Unit.sValue + "'")
             Domoticz.Debug("--->Unit LastLevel: " + str(Unit.LastLevel))
     return
-
